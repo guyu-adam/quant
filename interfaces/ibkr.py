@@ -9,6 +9,7 @@ Usage:
 """
 
 import logging
+import math
 from core.broker_interface import BrokerInterface
 from config.settings import IBKR_HOST, IBKR_PORT, IBKR_CLIENT
 
@@ -56,14 +57,28 @@ class IBKRBroker(BrokerInterface):
         return 0.0
 
     def daily_pnl(self) -> float:
-        try:
-            acct = self._ib.accountSummary()
-            for a in acct:
-                if a.tag == "RealizedPnL":
-                    return float(a.value)
-        except Exception:
-            pass
-        return 0.0
+        """Signed account P&L in base currency, including open positions."""
+        if not self._ib:
+            return 0.0
+        account = self.account()
+        if not account:
+            return 0.0
+        summary = self._ib.accountSummary(account)
+        currency = next((a.currency for a in summary if a.tag == "NetLiquidation"), None)
+        # BASE already consolidates currency rows. Prefer account updates
+        # over duplicate ledger summary entries for the same tag/currency.
+        amounts = {}
+        for a in summary + self._ib.accountValues(account):
+            if a.modelCode or a.tag not in ("RealizedPnL", "UnrealizedPnL"):
+                continue
+            try:
+                value = float(a.value)
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(value):
+                amounts[a.tag, a.currency] = value
+        return sum(amounts.get((tag, "BASE"), amounts.get((tag, currency), 0.0))
+                   for tag in ("RealizedPnL", "UnrealizedPnL"))
 
     def positions(self) -> dict:
         try:
