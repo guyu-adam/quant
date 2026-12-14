@@ -62,6 +62,9 @@ class BacktestBroker(BrokerInterface):
     def positions(self) -> dict[str, float]:
         return {s: p["shares"] for s, p in self._positions.items()}
 
+    def average_cost(self, symbol: str) -> float:
+        return self._positions.get(symbol, {}).get("avg_cost", 0.0)
+
     def last_price(self, symbol: str) -> float:
         return self._prices.get(symbol, 0.0)
 

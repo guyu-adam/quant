@@ -71,6 +71,11 @@ class IBKRBroker(BrokerInterface):
         except Exception:
             return {}
 
+    def average_cost(self, symbol: str) -> float:
+        # Match positions() when more than one position has the same symbol.
+        costs = {p.contract.symbol: p.avgCost for p in self._ib.positions()}
+        return costs.get(symbol) or 0.0
+
     def last_price(self, symbol: str) -> float:
         try:
             from ib_insync import Stock

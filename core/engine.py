@@ -133,7 +133,7 @@ class TradingEngine:
 
         # Build a DataFeed from broker bars or external feed
         feed = self._feed or type("Feed", (), {
-            "fetch_history": lambda s, p="6mo", iv="1d":
+            "fetch_history": lambda _, s, p="6mo", iv="1d":
                 self.broker.get_bars(s, duration="3 D", bar_size=BAR_SIZE)
         })()
 
@@ -144,7 +144,8 @@ class TradingEngine:
         for strat in self._strategies:
             try:
                 pos_for_strat = (
-                    {symbol: {"avg_cost": 0, "stop_loss": self._stops.get(symbol, 0)}}
+                    {symbol: {"avg_cost": self.broker.average_cost(symbol),
+                              "stop_loss": self._stops.get(symbol, 0)}}
                     if holding and self._position_owner.get(symbol) == strat.name
                     else None
                 )

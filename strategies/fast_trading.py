@@ -137,7 +137,7 @@ class MeanReversionStrategy(BaseStrategy):
                 result['signal'] = 'sell'
                 result['reason'] = 'MACD death cross'
                 return result
-            if (cur_close - cost) / cost > self.take_profit_pct and cur_rsi < 55:
+            if cost > 0 and (cur_close - cost) / cost > self.take_profit_pct and cur_rsi < 55:
                 result['signal'] = 'sell'
                 result['reason'] = f'take profit'
                 return result

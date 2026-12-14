@@ -41,6 +41,10 @@ class BrokerInterface(ABC):
         """
         ...
 
+    def average_cost(self, symbol: str) -> float:
+        """Per-share position cost, or zero when unavailable."""
+        return 0.0
+
     @abstractmethod
     def last_price(self, symbol: str) -> float:
         """Most recent trade price for a symbol."""
